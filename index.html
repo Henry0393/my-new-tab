@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>快捷网站</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+            min-height: 100vh;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        body.dark {
+            background-color: #1a1a1a;
+            color: #e0e0e0;
+        }
+
+        /* 顶部导航栏 */
+        .top-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 56px;
+            background-color: #ffffff;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            z-index: 1000;
+            transition: background-color 0.3s, border-color 0.3s;
+        }
+
+        /* 搜索框样式 */
+        .search-container {
+            flex: 1;
+            max-width: 500px;
+            margin: 0 30px;
+        }
+
+        .search-box {
+            position: relative;
+            width: 100%;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #e0e0e0;
+            border-radius: 4px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        body.dark .search-box input {
+            background-color: #333;
+            border-color: #444;
+            color: #e0e0e0;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: #1a73e8;
+        }
+
+        body.dark .top-bar {
+            background-color: #242424;
+            border-color: #333;
+        }
+
+        .top-bar-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        /* 时钟和日期样式 */
+        .time-display {
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .date-display {
+            font-size: 14px;
+            color: #666;
+            cursor: pointer;
+        }
+
+        body.dark .date-display {
+            color: #aaa;
+        }
+
+        .top-bar-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .top-bar-nav {
+            display: flex;
+            gap: 8px;
+        }
+
+        .top-bar-nav a {
+            padding: 6px 12px;
+            text-decoration: none;
+            color: #666;
+            border-radius: 4px;
+            font-size: 14px;
+            transition: color 0.2s, background-color 0.2s;
+        }
+
+        body.dark .top-bar-nav a {
+            color: #aaa;
+        }
+
+        .top-bar-nav a:hover {
+            background-color: #f0f0f0;
+            color: #333;
+        }
+
+        body.dark .top-bar-nav a:hover {
+            background-color: #333;
+            color: #fff;
+        }
+
+        .dark-toggle {
+            padding: 6px 12px;
+            background-color: #f0f0f0;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            color: #666;
+            transition: background-color 0.2s;
+        }
+
+        body.dark .dark-toggle {
+            background-color: #333;
+            color: #ccc;
+        }
+
+        .dark-toggle:hover {
+            background-color: #e0e0e0;
+        }
+
+        body.dark .dark-toggle:hover {
+            background-color: #444;
+        }
+
+        /* 全屏时钟样式 */
+        .fullscreen-clock {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s, visibility 0.3s;
+        }
+
+        body.dark .fullscreen-clock {
+            background-color: #000000;
+        }
+
+        .fullscreen-clock.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .fullscreen-time {
+            font-size: 120px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        body.dark .fullscreen-time {
+            color: #fff;
+        }
+
+        .fullscreen-date {
+            font-size: 36px;
+            color: #666;
+        }
+
+        body.dark .fullscreen-date {
+            color: #ccc;
+        }
+
+        /* 返回按钮 */
+        .back-button {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            padding: 8px 16px;
+            background-color: rgba(0, 0, 0, 0.1);
+            color: #333;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.2s;
+        }
+
+        body.dark .back-button {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: #fff;
+        }
+
+        .back-button:hover {
+            background-color: rgba(0, 0, 0, 0.2);
+        }
+
+        body.dark .back-button:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+
+        /* 主内容区域 */
+        .main-content {
+            padding: 80px 24px 24px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section {
+            margin-bottom: 32px;
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #e0e0e0;
+            transition: border-color 0.3s;
+        }
+
+        body.dark .section-title {
+            border-color: #444;
+        }
+
+        .link-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 12px;
+        }
+
+        .link-item {
+            display: block;
+            padding: 12px 16px;
+            background-color: #ffffff;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            text-decoration: none;
+            color: #333;
+            transition: background-color 0.2s, border-color 0.2s, transform 0.15s;
+			display: flex;
+			justify-content: center;
+			align-items: center;
+        }
+
+        body.dark .link-item {
+            background-color: #242424;
+            border-color: #333;
+            color: #e0e0e0;
+        }
+
+        .link-item:hover {
+            border-color: #999;
+            transform: translateY(-2px);
+        }
+
+        body.dark .link-item:hover {
+            border-color: #666;
+        }
+
+        @media (max-width: 640px) {
+            .top-bar {
+                padding: 0 16px;
+            }
+
+            .top-bar-nav a {
+                padding: 6px 8px;
+                font-size: 13px;
+            }
+
+            .main-content {
+                padding: 72px 16px 16px;
+            }
+
+            .link-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航栏 -->
+    <div class="top-bar">
+        <div class="top-bar-left">
+            <!-- 时钟和日期显示 -->
+            <div class="time-display" id="timeDisplay">00:00:00</div>
+            <div class="date-display" id="dateDisplay">2024/1/1</div>
+        </div>
+        <div class="search-container">
+            <div class="search-box">
+                <input type="text" id="bingSearch" placeholder="用于搜索网页，用必应引擎" onkeypress="handleBingSearch(event)">
+            </div>
+        </div>
+        <div class="top-bar-right">
+            <nav class="top-bar-nav">
+                <a href="#common">常用网页</a>
+                <a href="#download">软件下载</a>
+                <a href="#storage">网盘存储</a>
+                <a href="#tools">网页工具</a>
+                <a href="#study">学习资源</a>
+            </nav>
+            <button class="dark-toggle" id="darkToggle">深色模式</button>
+        </div>
+    </div>
+
+    <!-- 全屏时钟 -->
+    <div class="fullscreen-clock" id="fullscreenClock">
+        <button class="back-button" id="backButton">返回</button>
+        <div class="fullscreen-time" id="fullscreenTime">00:00:00</div>
+        <div class="fullscreen-date" id="fullscreenDate">2024/1/1</div>
+    </div>
+
+    <!-- 主内容 -->
+    <div class="main-content">
+        <!-- 快捷网页搜索 -->
+        <div class="section" id="search">
+            <h2 class="section-title">用于搜索页面的快捷网页链接（文字）</h2>
+            <div class="search-box" style="margin-bottom: 20px;">
+                <input type="text" id="shortcutSearch" placeholder="输入关键词搜索快捷链接" onkeyup="filterShortcuts()">
+            </div>
+        </div>
+        
+        <!-- 常用网页 -->
+        <div class="section" id="common">
+            <h2 class="section-title">常用网页</h2>
+            <div class="link-grid">
+                <!-- <a class="link-item" href="#" target="_blank"></a> -->
+				<a class="link-item" href="https://www.bilibili.com/" target="_blank">哔哩哔哩</a>
+				<a class="link-item" href="https://github.com/" target="_blank">GitHub</a>
+				<a class="link-item" href="https://store.steampowered.com/" target="_blank">Steam</a>
+				<a class="link-item" href="https://www.207788.xyz/" target="_blank">好网站不私藏</a>
+            </div>
+        </div>
+
+        <!-- 软件下载 -->
+        <div class="section" id="download">
+            <h2 class="section-title">软件下载</h2>
+            <div class="link-grid">
+                <!-- <a class="link-item" href="#" target="_blank"></a> -->
+				<a class="link-item" href="https://fitgirl-repacks.site" target="_blank">游戏破解下载fitgirl-repacks</a>
+				<a class="link-item" href="https://www.newxitong.com/" target="_blank">系统镜像</a>
+				<a class="link-item" href="https://ssdjjs.lanzoui.com/b0epm2b6b" target="_blank">电脑工具箱</a>
+            </div>
+        </div>
+
+        <!-- 网盘存储 -->
+        <div class="section" id="storage">
+            <h2 class="section-title">网盘存储</h2>
+            <div class="link-grid">
+                <!-- <a class="link-item" href="#" target="_blank"></a> -->
+                <a class="link-item" href="https://www.feejii.com/" target="_blank">小飞机网盘</a>
+				<a class="link-item" href="https://bd.wpjx.org/user/parse" target="_blank">网盘在线解析</a>
+				<a class="link-item" href="https://pan.baidu.com/" target="_blank">百度网盘</a>
+				<a class="link-item" href="https://pan.quark.cn/" target="_blank">夸克网盘</a>
+            </div>
+        </div>
+
+        <!-- 网页工具 -->
+        <div class="section" id="tools">
+            <h2 class="section-title">网页工具</h2>
+            <div class="link-grid">
+                <!-- <a class="link-item" href="#" target="_blank"></a> -->
+				<a class="link-item" href="https://www.iconfont.cn/" target="_blank">iconfont-阿里巴巴矢量图标库</a>
+				<a class="link-item" href="https://www.gequbao.com/" target="_blank">歌曲宝</a>
+				<a class="link-item" href="https://www.virustotal.com/" target="_blank">病毒在线检测</a>
+				<a class="link-item" href="https://kms.cx/" target="_blank">一键激活 windows/office</a>
+				
+				<a class="link-item" href="https://www.cilibao.wiki/" target="_blank">磁力宝</a>
+            </div>
+        </div>
+
+        <!-- 学习资源 -->
+        <div class="section" id="study">
+            <h2 class="section-title">学习资源</h2>
+            <div class="link-grid">
+                <!-- <a class="link-item" href="#" target="_blank"></a> -->
+				<a class="link-item" href="https://dazidazi.com/" target="_blank">在线打字</a>
+				<a class="link-item" href="https://www.w3school.com.cn" target="_blank">前端学习W3school</a>
+				<a class="link-item" href="https://www.runoob.com/" target="_blank" target="_blank">菜鸟教程</a>
+				<a class="link-item" href="https://www.examcoo.com/" target="_blank">考试酷</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 深色模式切换
+        const darkToggle = document.getElementById('darkToggle');
+        const body = document.body;
+        const fullscreenClock = document.getElementById('fullscreenClock');
+        const fullscreenTime = document.getElementById('fullscreenTime');
+        const fullscreenDate = document.getElementById('fullscreenDate');
+        const backButton = document.getElementById('backButton');
+        const timeDisplay = document.getElementById('timeDisplay');
+        const dateDisplay = document.getElementById('dateDisplay');
+
+        // 检查本地存储的主题设置
+        const savedTheme = localStorage.getItem('theme');
+        if (savedTheme === 'dark') {
+            body.classList.add('dark');
+            darkToggle.textContent = '浅色模式';
+        }
+
+        darkToggle.addEventListener('click', function() {
+            body.classList.toggle('dark');
+            if (body.classList.contains('dark')) {
+                darkToggle.textContent = '浅色模式';
+                localStorage.setItem('theme', 'dark');
+            } else {
+                darkToggle.textContent = '深色模式';
+                localStorage.setItem('theme', 'light');
+            }
+        });
+
+        // 时钟功能
+        function updateClock() {
+            const now = new Date();
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const seconds = String(now.getSeconds()).padStart(2, '0');
+            const timeString = `${hours}:${minutes}:${seconds}`;
+            
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            const dateString = `${year}/${month}/${day}`;
+            
+            // 更新顶部时钟显示
+            timeDisplay.textContent = timeString;
+            dateDisplay.textContent = dateString;
+            
+            // 更新全屏时钟
+            fullscreenTime.textContent = timeString;
+            fullscreenDate.textContent = dateString;
+        }
+
+        // 初始化时钟并每秒更新
+        updateClock();
+        setInterval(updateClock, 1000);
+
+        // 全屏时钟功能
+        timeDisplay.addEventListener('click', function() {
+            fullscreenClock.classList.add('show');
+        });
+
+        dateDisplay.addEventListener('click', function() {
+            fullscreenClock.classList.add('show');
+        });
+
+        // 返回按钮点击事件 - 只有点击返回按钮才会关闭全屏时钟
+        backButton.addEventListener('click', function() {
+            fullscreenClock.classList.remove('show');
+        });
+
+        // 平滑滚动到锚点
+        document.querySelectorAll('.top-bar-nav a').forEach(function(anchor) {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href').substring(1);
+                const targetElement = document.getElementById(targetId);
+                if (targetElement) {
+                    const topBarHeight = document.querySelector('.top-bar').offsetHeight;
+                    const targetPosition = targetElement.offsetTop - topBarHeight - 16;
+                    window.scrollTo({
+                        top: targetPosition,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+
+        // 必应搜索功能
+        function handleBingSearch(event) {
+            if (event.key === 'Enter') {
+                const query = event.target.value;
+                if (query.trim()) {
+                    window.open(`https://www.bing.com/search?q=${encodeURIComponent(query)}`, '_blank');
+                }
+            }
+        }
+
+        // 快捷链接搜索功能
+        function filterShortcuts() {
+            const searchTerm = document.getElementById('shortcutSearch').value.toLowerCase();
+            const sections = document.querySelectorAll('.section');
+            
+            sections.forEach(section => {
+                // 跳过搜索框本身的section
+                if (section.id === 'search') return;
+                
+                const linkItems = section.querySelectorAll('.link-item');
+                let hasMatch = false;
+                
+                linkItems.forEach(item => {
+                    const text = item.textContent.toLowerCase();
+                    if (text.includes(searchTerm)) {
+                        item.style.display = 'flex';
+                        hasMatch = true;
+                    } else {
+                        item.style.display = 'none';
+                    }
+                });
+                
+                // 根据是否有匹配项来显示或隐藏整个section
+                if (hasMatch || searchTerm === '') {
+                    section.style.display = 'block';
+                } else {
+                    section.style.display = 'none';
+                }
+            });
+        }
+    </script>
+</body>
+</html>
